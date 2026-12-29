@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local caches & databases (LMDB)
+.cache/
+domino_lmdb*/
+*.mdb
+
+# Secrets & environment
+.env
+.env.*
+
+# Build & packaging
+build/
+dist/
+*.spec
+*.exe
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

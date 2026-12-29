@@ -1,0 +1,3 @@
+pygame>=2.5.0
+lmdb>=1.4.0
+pymysql>=1.1.0

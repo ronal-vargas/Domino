@@ -1,0 +1,5 @@
+duelo,duplicado,manos_jugadas,pct_gana_a,ic95_win_pct,pct_pierde_a,pct_empate,neto_pts_mano,ic95_pts,pts_favor_a,pts_contra_b,pct_domino,pct_tranca
+Tigre vs Heurística (duplicado),SI,10000,56.73,0.97,41.76,1.51,3.3,0.41,108269,75228,78.93,21.07
+Tigre vs Aleatoria (duplicado),SI,10000,67.32,0.92,31.07,1.61,9.96,0.45,159082,59491,73.58,26.42
+Heurística vs Aleatoria (duplicado),SI,10000,61.8,0.95,36.67,1.53,6.83,0.39,125727,57476,78.82,21.18
+Tigre (salidor) vs Tigre (espejo),NO,10000,62.57,0.95,35.7,1.73,7.31,0.46,144577,71483,74.03,25.97
