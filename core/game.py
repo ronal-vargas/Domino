@@ -107,10 +107,12 @@ class DominoGame:
         self.mysql_repo: Optional[DominoMySQLRepo] = mysql_repo
         self._rng = random.Random()
 
-        # Acumulador de puntos del partido completo (tantera)
+        # Acumulador de puntos del partido completo (tantera) y control de salida rotativa
         self.puntos_partido_max: int = 0
         self.puntos_partido_min: int = 0
         self.manos_completadas: int = 0
+        self.salidor_actual: Optional[int] = None
+        self.origen_salida: str = "sorteo"  # "sorteo" | "rotacion" | "manual"
 
         # Estado dinámico de la mano actual
         self.semilla: Optional[int] = None
@@ -185,10 +187,12 @@ class DominoGame:
         return nuevo
 
     def reiniciar_partido(self) -> None:
-        """Reinicia la tantera acumulada de puntos a cero."""
+        """Reinicia la tantera acumulada de puntos a cero y habilita nuevo sorteo de salida."""
         self.puntos_partido_max = 0
         self.puntos_partido_min = 0
         self.manos_completadas = 0
+        self.salidor_actual = None
+        self.origen_salida = "sorteo"
 
     @property
     def partido_terminado(self) -> bool:
@@ -207,7 +211,10 @@ class DominoGame:
         hands: Optional[Tuple[int, int, int, int]] = None,
         turno_inicial: Optional[int] = None,
     ) -> Dict[str, Any]:
-        """Reparte una nueva mano (o carga una dada) y abre el registro en BD si aplica."""
+        """Reparte una nueva mano (sorteando la 1ª salida del partido y rotando a la derecha después)."""
+        if self.partido_terminado and hands is None:
+            self.reiniciar_partido()
+
         self.semilla = semilla
         self._rng = random.Random(semilla)
 
@@ -222,12 +229,27 @@ class DominoGame:
                 manos_lista[idx // 7] |= 1 << tid
             reparto = (manos_lista[0], manos_lista[1], manos_lista[2], manos_lista[3])
 
-        # Por regla del juego, siempre sale el jugador humano (salvo override explícito en pruebas)
-        salidor = self.jugador_humano if turno_inicial is None else turno_inicial
+        if turno_inicial is not None:
+            salidor = turno_inicial
+            self.origen_salida = "manual"
+        elif hands is not None:
+            salidor = self.jugador_humano
+            self.origen_salida = "manual"
+        elif self.salidor_actual is None:
+            # Inicio de partido a 100 puntos: sorteo libre entre los 4 jugadores
+            salidor = self._rng.randint(0, 3)
+            self.origen_salida = "sorteo"
+        else:
+            # Siguiente mano del partido: rota al jugador de la derecha ((salidor + 1) % 4)
+            salidor = (self.salidor_actual + 1) & 3
+            self.origen_salida = "rotacion"
+
         if salidor not in (0, 1, 2, 3):
             raise ValueError("turno_inicial debe estar entre 0 y 3.")
         if reparto[salidor] == 0:
             raise ValueError(f"El jugador inicial {salidor} no tiene fichas para salir.")
+
+        self.salidor_actual = salidor
 
         self.solver.tt.clear()
         self.solver.nodes_visited = 0

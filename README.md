@@ -18,7 +18,10 @@ Puedes jugar directamente desde el navegador en escritorio, tablet o celular (si
 
 ## Características principales
 
-- **Versión Web Responsiva (`web/`)**: jugable en PC y móvil con animaciones, *Drag & Drop* táctil, efectos de sonido Web Audio, Oráculo Minimax en *Web Worker*, IA del Tigre de Carayaca, análisis Monte Carlo y Laboratorio de 28 fichas.
+- **Versión Web Responsiva y Multijugador Online (`web/`)**:
+  - **Modo Solo y Multijugador Online P2P (WebRTC)**: crea mesas públicas o comparte enlace directo (`?mesa=SALA-1`), elige puesto disponible (**Compañero/Pareja**, **Derecha** o **Izquierda**), aprobación de invitados en tiempo real por el anfitrión, robots IA cubriendo los asientos libres y **Chat en vivo**.
+  - **Reglas oficiales de partido a 100 puntos**: sorteo inicial de la salida entre los 4 jugadores y rotación automática de la salida al jugador de la derecha en cada mano siguiente.
+  - **Diseño adaptable PC y móvil**: animaciones, *Drag & Drop* táctil, sonido procedural Web Audio, Oráculo Minimax en *Web Worker*, IA del Tigre de Carayaca, Laboratorio de 28 fichas y perfil con estadísticas locales.
 - **Interfaz gráfica de escritorio en Pygame (`juego.py`)**: tablero interactivo con temas claro y oscuro, pistas en tiempo real, evaluación jugada por jugada y laboratorio de manos personalizadas.
 - **Motor estratégico (`core/`)**:
   - **Solver Minimax con poda Alfa-Beta** y tabla de transposición (`core/solver.py`).

@@ -635,9 +635,11 @@ class DominoPygameApp:
                 "Precalculando estrategias..."
             )
         else:
+            etiq_sal = self._etiqueta_jugador(self.game.turno_actual)
+            modo_sal = "Sorteo inicial" if self.game.origen_salida == "sorteo" else "Rotación derecha"
             self.ultimo_mensaje = (
-                f"Mano iniciada ({info_j0['calidad']}, {info_j0['puntos_totales']} pts). "
-                "Precalculando Minimax y Tigre..."
+                f"{modo_sal}: sale {etiq_sal} | Tu mano: {info_j0['calidad']} ({info_j0['puntos_totales']} pts). "
+                "Precalculando..."
             )
         self._proximo_turno_ia_ts = time.perf_counter() + 0.45
         self._lanzar_precalculo_mano()

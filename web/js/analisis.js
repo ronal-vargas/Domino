@@ -246,6 +246,7 @@ export function calcularProbabilidadesMano(
   const fmtSigned = (v) => (v > 0 ? `+${v}` : `${v}`);
 
   return {
+    salidor,
     rawOpeningMoves: rawMoves,
     nodesVisited: solver.nodesVisited,
     tiempoCalculoS: elapsed,

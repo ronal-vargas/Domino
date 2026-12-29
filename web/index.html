@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b111a" />
-  <title>Dominó Óptimo — Laboratorio de Estrategia e IA</title>
+  <title>Dominó Óptimo — Multijugador Online, Estrategia e IA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -18,7 +18,7 @@
         <div class="brand-logo" aria-hidden="true">🁣</div>
         <div class="brand-titles">
           <h1 class="brand-name">Dominó Óptimo</h1>
-          <span class="brand-sub">Tigre de Carayaca · Oráculo Minimax</span>
+          <span class="brand-sub">Tigre de Carayaca · Minimax · Online</span>
         </div>
       </div>
 
@@ -50,6 +50,12 @@
 
       <!-- Controles de Escritorio y Acceso Rápido Móvil -->
       <nav class="toolbar" aria-label="Controles de partida">
+        <button id="btnOnline" class="btn btn-online" title="Crear o unirse a una mesa multijugador online">
+          <span id="onlineDot" class="online-status-dot"></span>
+          <span class="btn-icon">🌐</span>
+          <span id="onlineBtnLabel" class="btn-txt">Online</span>
+        </button>
+
         <button id="btnNewHand" class="btn btn-primary" title="Repartir nueva mano (Atajo: N)">
           <span class="btn-icon">↻</span>
           <span class="btn-txt">Nueva</span>
@@ -70,28 +76,30 @@
 
         <button id="btnLab" class="btn btn-glass" title="Laboratorio de 28 fichas y manos del libro (Atajo: L)">
           <span class="btn-icon">🧪</span>
-          <span class="btn-txt">Laboratorio</span>
+          <span class="btn-txt">Lab</span>
           <kbd class="kbd-hint">L</kbd>
         </button>
 
-        <button id="btnPeek" class="btn btn-glass btn-compact" title="Mostrar u ocultar fichas de los robots (Atajo: V)">
+        <button id="btnStats" class="btn btn-glass btn-compact" title="Tu perfil y estadísticas personales">
+          <span class="btn-icon">🏆</span>
+        </button>
+
+        <button id="btnPeek" class="btn btn-glass btn-compact" title="Mostrar u ocultar fichas de los robots en modo Solo (Atajo: V)">
           <span id="peekIcon" class="btn-icon">👁️</span>
-          <span class="btn-txt-desktop">Manos</span>
-          <kbd class="kbd-hint">V</kbd>
         </button>
 
         <button id="btnTheme" class="btn btn-glass btn-compact" title="Cambiar tema de fichas Marfil / Obsidiana (Atajo: T)">
           <span id="themeIcon" class="btn-icon">🌓</span>
-          <kbd class="kbd-hint">T</kbd>
         </button>
 
         <button id="btnSound" class="btn btn-glass btn-compact" title="Activar o silenciar efectos de sonido (Atajo: S)">
           <span id="soundIcon" class="btn-icon">🔊</span>
         </button>
 
-        <button id="btnToggleDrawer" class="btn btn-glass btn-drawer-toggle" title="Abrir panel de Coach e Historial">
-          <span class="btn-icon">📜</span>
-          <span class="btn-txt-mobile">Coach</span>
+        <button id="btnToggleDrawer" class="btn btn-glass btn-drawer-toggle" title="Abrir panel de Coach y Chat">
+          <span class="btn-icon">💬</span>
+          <span class="btn-txt-mobile">Chat</span>
+          <span id="drawerUnreadBadge" class="unread-badge hidden">0</span>
         </button>
       </nav>
     </header>
@@ -100,48 +108,60 @@
     <main class="workspace">
       <!-- MESA DE JUEGO -->
       <section class="table-section" aria-label="Mesa de dominó">
-        <!-- Franja compacta de asientos superiores/rivales (optimizada en móvil y escritorio) -->
+        <!-- Notificaciones flotantes al Anfitrión cuando un invitado pide asiento -->
+        <div id="hostRequestsFloating" class="host-requests-floating"></div>
+
+        <!-- Franja de asientos (rotada dinámicamente respecto a tu asiento: Izquierda, Frente/Pareja, Derecha) -->
         <div class="seats-overlay">
-          <!-- Asiento Izquierdo: J3 -->
-          <div id="seat3" class="seat-card seat-left" data-player="3">
+          <!-- Posición Izquierda de tu pantalla -->
+          <div id="seatPosLeft" class="seat-card seat-left">
             <div class="seat-header">
-              <span class="player-badge badge-p3">J3</span>
+              <span id="badgePosLeft" class="player-badge badge-p3">J3</span>
               <div class="seat-title-wrap">
-                <span class="seat-name">Rival Izq.</span>
-                <button class="ai-chip" data-toggle-ai="3" title="Cambiar IA de J3 (Tecla 3)">🐅 Tigre</button>
+                <div class="seat-name-row">
+                  <span id="namePosLeft" class="seat-name">Rival Izq.</span>
+                  <span id="salidorPosLeft" class="salidor-tag hidden" title="Salidor de esta mano">🎲 Salida</span>
+                </div>
+                <button id="chipPosLeft" class="ai-chip" title="Modo del asiento">🐅 Tigre</button>
               </div>
-              <span id="countP3" class="tile-count-badge">7</span>
+              <span id="countPosLeft" class="tile-count-badge">7</span>
             </div>
-            <div id="rackP3" class="mini-rack"></div>
-            <div id="passBadge3" class="pass-floating hidden">¡PASÓ!</div>
+            <div id="rackPosLeft" class="mini-rack"></div>
+            <div id="passPosLeft" class="pass-floating hidden">¡PASÓ!</div>
           </div>
 
-          <!-- Asiento Superior: J2 (Tu Pareja) -->
-          <div id="seat2" class="seat-card seat-top" data-player="2">
+          <!-- Posición Superior (Frente: Tu Compañero / Pareja) -->
+          <div id="seatPosTop" class="seat-card seat-top">
             <div class="seat-header">
-              <span class="player-badge badge-p2">J2</span>
+              <span id="badgePosTop" class="player-badge badge-p2">J2</span>
               <div class="seat-title-wrap">
-                <span class="seat-name">Tu Pareja</span>
-                <button class="ai-chip" data-toggle-ai="2" title="Cambiar IA de J2 (Tecla 2)">🐅 Tigre</button>
+                <div class="seat-name-row">
+                  <span id="namePosTop" class="seat-name">Tu Pareja</span>
+                  <span id="salidorPosTop" class="salidor-tag hidden" title="Salidor de esta mano">🎲 Salida</span>
+                </div>
+                <button id="chipPosTop" class="ai-chip" title="Modo del asiento">🐅 Tigre</button>
               </div>
-              <span id="countP2" class="tile-count-badge">7</span>
+              <span id="countPosTop" class="tile-count-badge">7</span>
             </div>
-            <div id="rackP2" class="mini-rack mini-rack-horiz"></div>
-            <div id="passBadge2" class="pass-floating hidden">¡PASÓ!</div>
+            <div id="rackPosTop" class="mini-rack mini-rack-horiz"></div>
+            <div id="passPosTop" class="pass-floating hidden">¡PASÓ!</div>
           </div>
 
-          <!-- Asiento Derecho: J1 -->
-          <div id="seat1" class="seat-card seat-right" data-player="1">
+          <!-- Posición Derecha de tu pantalla (siguiente turno antihorario) -->
+          <div id="seatPosRight" class="seat-card seat-right">
             <div class="seat-header">
-              <span class="player-badge badge-p1">J1</span>
+              <span id="badgePosRight" class="player-badge badge-p1">J1</span>
               <div class="seat-title-wrap">
-                <span class="seat-name">Rival Der.</span>
-                <button class="ai-chip" data-toggle-ai="1" title="Cambiar IA de J1 (Tecla 1)">🐅 Tigre</button>
+                <div class="seat-name-row">
+                  <span id="namePosRight" class="seat-name">Rival Der.</span>
+                  <span id="salidorPosRight" class="salidor-tag hidden" title="Salidor de esta mano">🎲 Salida</span>
+                </div>
+                <button id="chipPosRight" class="ai-chip" title="Modo del asiento">🐅 Tigre</button>
               </div>
-              <span id="countP1" class="tile-count-badge">7</span>
+              <span id="countPosRight" class="tile-count-badge">7</span>
             </div>
-            <div id="rackP1" class="mini-rack"></div>
-            <div id="passBadge1" class="pass-floating hidden">¡PASÓ!</div>
+            <div id="rackPosRight" class="mini-rack"></div>
+            <div id="passPosRight" class="pass-floating hidden">¡PASÓ!</div>
           </div>
         </div>
 
@@ -150,6 +170,11 @@
           <div id="endsIndicator" class="hud-pill ends-pill">
             <span class="hud-pill-label">Mesa:</span>
             <strong id="endsText">Salida libre</strong>
+          </div>
+
+          <div id="starterIndicator" class="hud-pill">
+            <span class="hud-pill-label">Salida:</span>
+            <strong id="starterText">Sorteo</strong>
           </div>
 
           <div id="precalcBanner" class="hud-pill precalc-pill hidden">
@@ -170,17 +195,17 @@
           <!-- Mensaje narrativo de última jugada -->
           <div id="liveTicker" class="live-ticker">
             <span id="turnDot" class="ticker-dot"></span>
-            <span id="tickerText">Tu turno: elige una ficha para abrir la mano.</span>
+            <span id="tickerText">Sorteando salida del partido...</span>
           </div>
         </div>
 
-        <!-- DOCK DEL JUGADOR HUMANO (J0) -->
+        <!-- DOCK DEL JUGADOR LOCAL (Posición Inferior: Tú) -->
         <div id="humanDock" class="human-dock">
-          <!-- Barra contextual de acciones (Pista, Selector de punta ambigua, Pasar turno) -->
           <div class="human-actions-bar">
             <div class="human-status-left">
-              <span class="player-badge badge-p0">J0</span>
-              <span class="human-title">Tu Mano</span>
+              <span id="mySeatBadge" class="player-badge badge-p0">J0</span>
+              <span id="myDisplayName" class="human-title">Tu Mano</span>
+              <span id="salidorPosBottom" class="salidor-tag hidden">🎲 Salida</span>
               <span id="humanQualityChip" class="quality-chip">Analizando...</span>
             </div>
 
@@ -205,60 +230,90 @@
             </div>
           </div>
 
-          <!-- Atril con tus 7 fichas -->
+          <!-- Atril con tus fichas -->
           <div id="humanRack" class="human-rack" aria-label="Tus fichas"></div>
         </div>
       </section>
 
-      <!-- PANEL LATERAL TÁCTICO (Coach Tigre, Lectura de Mesa e Historial) -->
-      <aside id="tacticalDrawer" class="tactical-sidebar" aria-label="Coach táctico e historial">
+      <!-- PANEL LATERAL (Pestañas: Coach Táctico | Chat en Vivo) -->
+      <aside id="tacticalDrawer" class="tactical-sidebar" aria-label="Coach táctico y chat">
         <div class="sidebar-mobile-header">
-          <h2>Coach Táctico y Lectura</h2>
+          <h2>Panel de Mesa</h2>
           <button id="btnCloseDrawer" class="btn-icon-close" aria-label="Cerrar panel">✕</button>
         </div>
 
-        <!-- Tarjeta 1: Evaluación de tu última jugada (Minimax + Coach Tigre) -->
-        <div class="panel-card">
-          <div class="panel-card-head">
-            <h3>Evaluación de Jugada</h3>
-            <span id="evalBadge" class="eval-badge eval-neutral">Esperando tiro</span>
+        <!-- Selector de Pestañas -->
+        <div class="sidebar-tabs">
+          <button id="tabBtnCoach" class="sidebar-tab active">🧠 Coach e Historial</button>
+          <button id="tabBtnChat" class="sidebar-tab">
+            💬 Chat
+            <span id="chatTabUnread" class="unread-badge hidden">0</span>
+          </button>
+        </div>
+
+        <!-- PESTAÑA 1: COACH TÁCTICO, LECTURA E HISTORIAL -->
+        <div id="tabPaneCoach" class="tab-pane">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3>Evaluación de Jugada</h3>
+              <span id="evalBadge" class="eval-badge eval-neutral">Esperando tiro</span>
+            </div>
+            <div id="evalBody" class="eval-body">
+              <p class="muted-note">
+                Realiza una jugada para recibir la calificación del <strong>Oráculo Minimax</strong> y el consejo de la <strong>Escuela del Tigre de Carayaca</strong>.
+              </p>
+            </div>
           </div>
-          <div id="evalBody" class="eval-body">
-            <p class="muted-note">
-              Juega una ficha para ver la calificación matemática del <strong>Oráculo Minimax</strong> y el consejo táctico de la <strong>Escuela del Tigre de Carayaca</strong>.
-            </p>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3>Lectura Pública de Mesa</h3>
+              <span id="tablePointsBadge" class="subtle-pill">0 / 168 pts</span>
+            </div>
+            <div class="reading-grid">
+              <div class="reading-stat">
+                <span class="stat-lbl">Cifra-Base Restante</span>
+                <strong id="cifraBaseVal" class="stat-val">168 pts</strong>
+              </div>
+              <div class="reading-stat">
+                <span class="stat-lbl">Media de Tranca Segura</span>
+                <strong id="mediaTrancaVal" class="stat-val">≤ 84 pts</strong>
+              </div>
+            </div>
+            <div class="fallas-section">
+              <span class="stat-lbl">Fallas cantadas en mesa (por pasos):</span>
+              <div id="publicFallasList" class="fallas-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-card panel-history">
+            <div class="panel-card-head">
+              <h3>Historial de la Mano</h3>
+              <span id="historyCount" class="subtle-pill">0 fichas</span>
+            </div>
+            <div id="historyFeed" class="history-feed"></div>
           </div>
         </div>
 
-        <!-- Tarjeta 2: Lectura Pública de la Mesa (Cifra-Base y Fallas Cantadas) -->
-        <div class="panel-card">
-          <div class="panel-card-head">
-            <h3>Lectura Pública de Mesa</h3>
-            <span id="tablePointsBadge" class="subtle-pill">0 / 168 pts</span>
+        <!-- PESTAÑA 2: CHAT EN VIVO DE LA MESA -->
+        <div id="tabPaneChat" class="tab-pane tab-pane-chat hidden">
+          <div class="chat-room-banner">
+            <span id="chatRoomStatus">Modo Solo (abre 🌐 Online para jugar y chatear con amigos)</span>
           </div>
-          <div class="reading-grid">
-            <div class="reading-stat">
-              <span class="stat-lbl">Cifra-Base Restante</span>
-              <strong id="cifraBaseVal" class="stat-val">168 pts</strong>
-            </div>
-            <div class="reading-stat">
-              <span class="stat-lbl">Media de Tranca Segura</span>
-              <strong id="mediaTrancaVal" class="stat-val">≤ 84 pts</strong>
-            </div>
-          </div>
-          <div class="fallas-section">
-            <span class="stat-lbl">Fallas cantadas en mesa (por pasos):</span>
-            <div id="publicFallasList" class="fallas-list"></div>
-          </div>
-        </div>
 
-        <!-- Tarjeta 3: Historial de la Mano -->
-        <div class="panel-card panel-history">
-          <div class="panel-card-head">
-            <h3>Historial de la Mano</h3>
-            <span id="historyCount" class="subtle-pill">0 jugadas</span>
+          <div id="chatMessagesList" class="chat-messages-list"></div>
+
+          <div class="chat-quick-phrases">
+            <button class="quick-phrase-btn" data-phrase="¡Buen tiro! 👏">¡Buen tiro! 👏</button>
+            <button class="quick-phrase-btn" data-phrase="¡Paso! 😅">¡Paso! 😅</button>
+            <button class="quick-phrase-btn" data-phrase="¡Juega para tu pareja! 🤝">¡En pareja! 🤝</button>
+            <button class="quick-phrase-btn" data-phrase="¡A cuadrar esa mano! 🔥">¡A cuadrar! 🔥</button>
           </div>
-          <div id="historyFeed" class="history-feed"></div>
+
+          <form id="chatForm" class="chat-input-row" autocomplete="off">
+            <input id="chatInput" type="text" maxlength="240" placeholder="Escribe un mensaje a la mesa..." />
+            <button type="submit" class="btn btn-primary">Enviar</button>
+          </form>
         </div>
       </aside>
     </main>
@@ -268,6 +323,118 @@
 
     <!-- Fantasma flotante durante Drag & Drop -->
     <div id="dragGhost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+    <!-- ==================== MODAL ONLINE: SALÓN MULTIJUGADOR ==================== -->
+    <div id="modalOnline" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titleOnline">
+      <div class="modal-box modal-lg">
+        <div class="modal-header">
+          <div>
+            <h2 id="titleOnline">🌐 Salón Multijugador Online</h2>
+            <p class="modal-subtitle">Crea una mesa pública con amigos/IA o elige un asiento libre en una partida activa</p>
+          </div>
+          <button class="btn-icon-close" data-close-modal="modalOnline" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Nombre del jugador -->
+          <div class="online-profile-bar">
+            <label for="inputPlayerName" class="stat-lbl">Tu nombre en la mesa:</label>
+            <div class="online-name-input-wrap">
+              <input id="inputPlayerName" type="text" maxlength="22" placeholder="Tu nombre o apodo" />
+              <button id="btnSaveName" class="btn btn-glass btn-xs">Guardar nombre</button>
+            </div>
+          </div>
+
+          <!-- Vista A: Cuando NO estás conectado a una sala -->
+          <div id="onlineLobbyView" class="online-lobby-view">
+            <div class="online-actions-split">
+              <!-- Crear mesa -->
+              <div class="diag-card online-host-card">
+                <strong>🪑 Iniciar Nueva Mesa (Anfitrión)</strong>
+                <p class="muted-note">
+                  Empiezas jugando de inmediato con IA en los otros puestos y puedes aceptar invitados humanos en cualquier asiento libre (Pareja, Derecha o Izquierda).
+                </p>
+                <button id="btnCreateTable" class="btn btn-primary" style="margin-top:6px">
+                  ✨ Crear Mesa Pública Online
+                </button>
+              </div>
+
+              <!-- Unirse por código directo -->
+              <div class="diag-card">
+                <strong>🔑 Unirse por Código de Mesa</strong>
+                <p class="muted-note">
+                  Si te compartieron un código (ej. <code>SALA-1</code>), escríbelo para ver sus puestos libres:
+                </p>
+                <div class="online-code-row">
+                  <input id="inputJoinCode" type="text" maxlength="14" placeholder="Ej: SALA-1" />
+                  <button id="btnInspectCode" class="btn btn-glass">Ver Puestos</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lista de Mesas Públicas Activas -->
+            <div>
+              <div class="lobby-list-header">
+                <span class="analysis-section-title" style="margin:0">Mesas Públicas Jugando Ahora</span>
+                <button id="btnRefreshLobby" class="btn btn-glass btn-xs">↻ Buscar Mesas Activas</button>
+              </div>
+              <div id="publicTablesList" class="public-tables-list">
+                <p class="muted-note">Pulsa «Buscar Mesas Activas» para explorar partidas abiertas.</p>
+              </div>
+            </div>
+
+            <!-- Selector de asiento cuando el invitado elige una mesa -->
+            <div id="guestSeatPickerBox" class="diag-card seat-picker-box hidden"></div>
+          </div>
+
+          <!-- Vista B: Cuando YA estás en una mesa (Anfitrión o Invitado) -->
+          <div id="onlineActiveRoomView" class="online-room-view hidden">
+            <div class="room-banner-card">
+              <div>
+                <span class="stat-lbl">Mesa Activa</span>
+                <strong id="activeRoomTitle" style="font-size:18px;color:#38bdf8">SALA-1</strong>
+              </div>
+              <div class="room-share-actions">
+                <button id="btnCopyInviteLink" class="btn btn-glass btn-xs">🔗 Copiar enlace de invitación</button>
+                <button id="btnLeaveRoom" class="btn btn-danger-outline btn-xs">Salir a Modo Solo</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="analysis-section-title">Asientos de la Mesa (Anfitrión controla puestos libres / IA)</div>
+              <div id="activeRoomSeatsGrid" class="diag-cards-grid"></div>
+            </div>
+
+            <div id="hostPendingInModal" class="hidden">
+              <div class="analysis-section-title">Solicitudes de Invitados Pendientes</div>
+              <div id="hostPendingModalList" class="fallas-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-close-modal="modalOnline">Volver a la Mesa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL PERFIL Y ESTADÍSTICAS ==================== -->
+    <div id="modalStats" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titleStats">
+      <div class="modal-box modal-lg">
+        <div class="modal-header">
+          <div>
+            <h2 id="titleStats">🏆 Perfil y Estadísticas del Jugador</h2>
+            <p class="modal-subtitle">Historial acumulado guardado localmente en tu navegador (Solo y Online)</p>
+          </div>
+          <button class="btn-icon-close" data-close-modal="modalStats" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="statsContent" class="modal-body"></div>
+        <div class="modal-footer" style="justify-content:space-between">
+          <button id="btnResetStats" class="btn btn-danger-outline btn-xs">Reiniciar estadísticas</button>
+          <button class="btn btn-primary" data-close-modal="modalStats">Cerrar</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ==================== MODAL 1: ANÁLISIS ESTRATÉGICO INICIAL ==================== -->
     <div id="modalAnalysis" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titleAnalysis">
@@ -298,18 +465,15 @@
         </div>
 
         <div class="modal-body lab-body">
-          <!-- Selector de Manos del Libro -->
           <div class="lab-presets-block">
             <div class="lab-section-title">📚 Manos Históricas («Ciencia y Arte en el Dominó»):</div>
             <div id="labPresetsGrid" class="lab-presets-grid"></div>
           </div>
 
-          <!-- Constructor Interactivo -->
           <div class="lab-builder-layout">
-            <!-- Bóveda de 28 fichas -->
             <div class="lab-pool-card">
               <div class="lab-pool-header">
-                <span>Selecciona jugador destino abajo y toca las fichas para asignarlas:</span>
+                <span>Selecciona jugador destino y toca las fichas para asignarlas:</span>
                 <div class="lab-quick-btns">
                   <button id="btnLabLoadCurrent" class="btn btn-glass btn-xs">Cargar actual</button>
                   <button id="btnLabFillRandom" class="btn btn-glass btn-xs">🎲 Completar azar</button>
@@ -319,7 +483,6 @@
               <div id="labTilesPool" class="lab-tiles-pool"></div>
             </div>
 
-            <!-- 4 Cajones de Jugadores -->
             <div id="labPlayersBuckets" class="lab-buckets-grid"></div>
           </div>
         </div>
@@ -348,7 +511,7 @@
         <div class="modal-footer">
           <button id="btnEndOpenAnalysis" class="btn btn-glass">📊 Ver Análisis Inicial</button>
           <button id="btnEndResetMatch" class="btn btn-danger-outline">Reiniciar Tantera (0-0)</button>
-          <button id="btnEndNextHand" class="btn btn-primary">Siguiente Mano ↻</button>
+          <button id="btnEndNextHand" class="btn btn-primary">Siguiente Mano (Rota Salida) ↻</button>
         </div>
       </div>
     </div>

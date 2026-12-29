@@ -263,6 +263,46 @@ button {
   background: linear-gradient(135deg, #0ea5e9, #0284c7);
 }
 
+.btn-online {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #a7f3d0;
+}
+.btn-online:hover {
+  background: rgba(16, 185, 129, 0.28);
+}
+.btn-online.is-live {
+  background: linear-gradient(135deg, #059669, #047857);
+  border-color: #34d399;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+}
+
+.online-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+}
+.btn-online.is-live .online-status-dot {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.unread-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .btn-tigre {
   background: linear-gradient(135deg, #b45309, #92400e);
   border-color: rgba(251, 191, 36, 0.4);
@@ -430,12 +470,63 @@ button {
   flex: 1;
 }
 
+.seat-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
 .seat-name {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.salidor-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.22);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Notificaciones flotantes de solicitud de asiento (Anfitrión) */
+.host-requests-floating {
+  position: absolute;
+  top: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, calc(100% - 28px));
+}
+
+.join-req-toast {
+  background: rgba(15, 23, 42, 0.96);
+  border: 1.5px solid #38bdf8;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  animation: popPass 0.25s ease;
+}
+
+.join-req-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
 }
 
 .ai-chip {
@@ -1013,6 +1104,208 @@ button {
 .sidebar-mobile-header h2 {
   font-size: 15px;
   font-weight: 800;
+}
+
+/* Pestañas del Sidebar (Coach | Chat) */
+.sidebar-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: rgba(17, 25, 39, 0.9);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.sidebar-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--txt-secondary);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.sidebar-tab.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Chat en Vivo */
+.tab-pane-chat {
+  overflow: hidden;
+}
+
+.chat-room-banner {
+  font-size: 11px;
+  color: var(--txt-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+
+.chat-messages-list {
+  flex: 1;
+  min-height: 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px 4px;
+}
+
+.chat-msg {
+  background: rgba(24, 34, 52, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.chat-msg.chat-system {
+  background: rgba(56, 189, 248, 0.09);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: #bae6fd;
+  font-size: 11.5px;
+}
+.chat-msg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+.chat-time {
+  color: var(--txt-muted);
+  font-size: 10px;
+}
+
+.chat-quick-phrases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.quick-phrase-btn {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid var(--border-subtle);
+  color: var(--txt-secondary);
+}
+.quick-phrase-btn:hover {
+  border-color: var(--p0-color);
+  color: #fff;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 6px;
+}
+.chat-input-row input,
+.online-name-input-wrap input,
+.online-code-row input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--txt-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+.chat-input-row input:focus,
+.online-name-input-wrap input:focus,
+.online-code-row input:focus {
+  border-color: var(--p0-color);
+}
+
+/* Salón Multijugador Online */
+.online-profile-bar {
+  background: rgba(24, 34, 52, 0.7);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.online-name-input-wrap,
+.online-code-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+}
+.online-actions-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.lobby-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.public-tables-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lobby-table-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(23, 33, 50, 0.88);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.seat-picker-box {
+  margin-top: 12px;
+  border-color: rgba(56, 189, 248, 0.5);
+}
+.seat-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.room-banner-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.room-share-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .panel-card {
