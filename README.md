@@ -10,9 +10,16 @@ Aplicación gráfica interactiva y laboratorio computacional para el estudio del
 >
 > — **Ronal Vargas**
 
+## 🎮 Jugar en línea (Web — PC y Móvil)
+
+Puedes jugar directamente desde el navegador en escritorio, tablet o celular (sin instalar nada):
+
+👉 **[https://ronal-vargas.github.io/Domino/](https://ronal-vargas.github.io/Domino/)**
+
 ## Características principales
 
-- **Interfaz gráfica en Pygame (`juego.py`)**: tablero interactivo con temas claro y oscuro, pistas en tiempo real, evaluación jugada por jugada y laboratorio de manos personalizadas.
+- **Versión Web Responsiva (`web/`)**: jugable en PC y móvil con animaciones, *Drag & Drop* táctil, efectos de sonido Web Audio, Oráculo Minimax en *Web Worker*, IA del Tigre de Carayaca, análisis Monte Carlo y Laboratorio de 28 fichas.
+- **Interfaz gráfica de escritorio en Pygame (`juego.py`)**: tablero interactivo con temas claro y oscuro, pistas en tiempo real, evaluación jugada por jugada y laboratorio de manos personalizadas.
 - **Motor estratégico (`core/`)**:
   - **Solver Minimax con poda Alfa-Beta** y tabla de transposición (`core/solver.py`).
   - **IA Escuela del Tigre de Carayaca** (`core/tigre.py`) con diagnóstico de manos individuales y en pareja, lectura de mesa y decisiones con información imperfecta.
@@ -41,8 +48,13 @@ Aplicación gráfica interactiva y laboratorio computacional para el estudio del
 │   ├── lmdb_store.py
 │   ├── mysql_repo.py
 │   └── schema.sql
-├── scripts/                        # Scripts de benchmarking y experimentación
-│   └── benchmark_estrategias.py
+├── scripts/                        # Scripts de benchmarking y servidor web local
+│   ├── benchmark_estrategias.py
+│   └── serve_web.py
+├── web/                            # Aplicación Web responsiva (HTML5 + CSS + ES Modules + Web Worker)
+│   ├── index.html
+│   ├── css/
+│   └── js/
 ├── assets/                         # Recursos gráficos (tablero y fichas tema claro/oscuro)
 │   ├── tablero.png
 │   └── tiles/
@@ -90,7 +102,15 @@ python juego.py --sin-bd
 python juego.py --ia tigre --semilla 42 --jugador "TuNombre"
 ```
 
-### 2. Ejecutar el benchmark de estrategias
+### 2. Ejecutar la versión Web localmente
+
+```bash
+python scripts/serve_web.py --port 8080
+```
+
+Luego abre `http://localhost:8080/` en tu navegador (o la dirección IP local mostrada en consola desde tu celular en la misma red Wi-Fi).
+
+### 3. Ejecutar el benchmark de estrategias
 
 ```bash
 python scripts/benchmark_estrategias.py --repartos 1000 --workers 4
@@ -98,6 +118,6 @@ python scripts/benchmark_estrategias.py --repartos 1000 --workers 4
 
 Por defecto, los resultados se exportan a `data/resultados_benchmark.csv`.
 
-### 3. Persistencia opcional (MySQL)
+### 4. Persistencia opcional (MySQL)
 
 Si deseas registrar partidas y métricas en MySQL/MariaDB, asegúrate de tener el servicio activo; el esquema definido en `storage/schema.sql` se inicializa automáticamente al iniciar `juego.py` (sin `--sin-bd`). Si MySQL no está disponible, el juego continúa funcionando con caché local LMDB o en memoria.

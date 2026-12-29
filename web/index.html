@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b111a" />
+  <title>Dominó Óptimo — Laboratorio de Estrategia e IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== BARRA SUPERIOR (HUD) ==================== -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">🁣</div>
+        <div class="brand-titles">
+          <h1 class="brand-name">Dominó Óptimo</h1>
+          <span class="brand-sub">Tigre de Carayaca · Oráculo Minimax</span>
+        </div>
+      </div>
+
+      <!-- Marcador de Tantera (Partido a 100 pts) -->
+      <div class="scoreboard" title="Tantera acumulada del partido (meta: 100 puntos)">
+        <div class="score-team score-us">
+          <div class="score-meta">
+            <span class="team-dot dot-us"></span>
+            <span class="team-label">Nosotros</span>
+            <strong id="scoreUsVal" class="score-num">0</strong>
+          </div>
+          <div class="score-track"><div id="scoreUsBar" class="score-fill fill-us" style="width:0%"></div></div>
+        </div>
+
+        <div class="score-divider">
+          <span id="handCounter" class="hand-pill">Mano #1</span>
+          <span class="goal-label">Meta 100</span>
+        </div>
+
+        <div class="score-team score-them">
+          <div class="score-meta">
+            <strong id="scoreThemVal" class="score-num">0</strong>
+            <span class="team-label">Rivales</span>
+            <span class="team-dot dot-them"></span>
+          </div>
+          <div class="score-track"><div id="scoreThemBar" class="score-fill fill-them" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Controles de Escritorio y Acceso Rápido Móvil -->
+      <nav class="toolbar" aria-label="Controles de partida">
+        <button id="btnNewHand" class="btn btn-primary" title="Repartir nueva mano (Atajo: N)">
+          <span class="btn-icon">↻</span>
+          <span class="btn-txt">Nueva</span>
+          <kbd class="kbd-hint">N</kbd>
+        </button>
+
+        <button id="btnIaGlobal" class="btn btn-tigre" title="Alternar IA de los robots: Tigre vs Minimax (Atajo: M)">
+          <span class="btn-icon">🐅</span>
+          <span id="iaGlobalLabel" class="btn-txt">IA: Tigre</span>
+          <kbd class="kbd-hint">M</kbd>
+        </button>
+
+        <button id="btnAnalysis" class="btn btn-glass" title="Diagnóstico estratégico y probabilidades (Atajo: A)">
+          <span class="btn-icon">📊</span>
+          <span class="btn-txt">Análisis</span>
+          <kbd class="kbd-hint">A</kbd>
+        </button>
+
+        <button id="btnLab" class="btn btn-glass" title="Laboratorio de 28 fichas y manos del libro (Atajo: L)">
+          <span class="btn-icon">🧪</span>
+          <span class="btn-txt">Laboratorio</span>
+          <kbd class="kbd-hint">L</kbd>
+        </button>
+
+        <button id="btnPeek" class="btn btn-glass btn-compact" title="Mostrar u ocultar fichas de los robots (Atajo: V)">
+          <span id="peekIcon" class="btn-icon">👁️</span>
+          <span class="btn-txt-desktop">Manos</span>
+          <kbd class="kbd-hint">V</kbd>
+        </button>
+
+        <button id="btnTheme" class="btn btn-glass btn-compact" title="Cambiar tema de fichas Marfil / Obsidiana (Atajo: T)">
+          <span id="themeIcon" class="btn-icon">🌓</span>
+          <kbd class="kbd-hint">T</kbd>
+        </button>
+
+        <button id="btnSound" class="btn btn-glass btn-compact" title="Activar o silenciar efectos de sonido (Atajo: S)">
+          <span id="soundIcon" class="btn-icon">🔊</span>
+        </button>
+
+        <button id="btnToggleDrawer" class="btn btn-glass btn-drawer-toggle" title="Abrir panel de Coach e Historial">
+          <span class="btn-icon">📜</span>
+          <span class="btn-txt-mobile">Coach</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== ÁREA PRINCIPAL ==================== -->
+    <main class="workspace">
+      <!-- MESA DE JUEGO -->
+      <section class="table-section" aria-label="Mesa de dominó">
+        <!-- Franja compacta de asientos superiores/rivales (optimizada en móvil y escritorio) -->
+        <div class="seats-overlay">
+          <!-- Asiento Izquierdo: J3 -->
+          <div id="seat3" class="seat-card seat-left" data-player="3">
+            <div class="seat-header">
+              <span class="player-badge badge-p3">J3</span>
+              <div class="seat-title-wrap">
+                <span class="seat-name">Rival Izq.</span>
+                <button class="ai-chip" data-toggle-ai="3" title="Cambiar IA de J3 (Tecla 3)">🐅 Tigre</button>
+              </div>
+              <span id="countP3" class="tile-count-badge">7</span>
+            </div>
+            <div id="rackP3" class="mini-rack"></div>
+            <div id="passBadge3" class="pass-floating hidden">¡PASÓ!</div>
+          </div>
+
+          <!-- Asiento Superior: J2 (Tu Pareja) -->
+          <div id="seat2" class="seat-card seat-top" data-player="2">
+            <div class="seat-header">
+              <span class="player-badge badge-p2">J2</span>
+              <div class="seat-title-wrap">
+                <span class="seat-name">Tu Pareja</span>
+                <button class="ai-chip" data-toggle-ai="2" title="Cambiar IA de J2 (Tecla 2)">🐅 Tigre</button>
+              </div>
+              <span id="countP2" class="tile-count-badge">7</span>
+            </div>
+            <div id="rackP2" class="mini-rack mini-rack-horiz"></div>
+            <div id="passBadge2" class="pass-floating hidden">¡PASÓ!</div>
+          </div>
+
+          <!-- Asiento Derecho: J1 -->
+          <div id="seat1" class="seat-card seat-right" data-player="1">
+            <div class="seat-header">
+              <span class="player-badge badge-p1">J1</span>
+              <div class="seat-title-wrap">
+                <span class="seat-name">Rival Der.</span>
+                <button class="ai-chip" data-toggle-ai="1" title="Cambiar IA de J1 (Tecla 1)">🐅 Tigre</button>
+              </div>
+              <span id="countP1" class="tile-count-badge">7</span>
+            </div>
+            <div id="rackP1" class="mini-rack"></div>
+            <div id="passBadge1" class="pass-floating hidden">¡PASÓ!</div>
+          </div>
+        </div>
+
+        <!-- Píldoras informativas flotantes sobre el tapete -->
+        <div class="arena-hud-top">
+          <div id="endsIndicator" class="hud-pill ends-pill">
+            <span class="hud-pill-label">Mesa:</span>
+            <strong id="endsText">Salida libre</strong>
+          </div>
+
+          <div id="precalcBanner" class="hud-pill precalc-pill hidden">
+            <span class="spinner-dot"></span>
+            <span id="precalcText">Calculando Oráculo Minimax...</span>
+            <div class="mini-prog"><div id="precalcBar" class="mini-prog-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Lienzo del Tablero con Cámara Auto-ajustable -->
+        <div id="boardViewport" class="board-viewport">
+          <div class="table-felt-glow"></div>
+          <div id="boardCamera" class="board-camera">
+            <div id="boardTilesLayer" class="board-layer"></div>
+            <div id="boardDropsLayer" class="board-layer"></div>
+          </div>
+
+          <!-- Mensaje narrativo de última jugada -->
+          <div id="liveTicker" class="live-ticker">
+            <span id="turnDot" class="ticker-dot"></span>
+            <span id="tickerText">Tu turno: elige una ficha para abrir la mano.</span>
+          </div>
+        </div>
+
+        <!-- DOCK DEL JUGADOR HUMANO (J0) -->
+        <div id="humanDock" class="human-dock">
+          <!-- Barra contextual de acciones (Pista, Selector de punta ambigua, Pasar turno) -->
+          <div class="human-actions-bar">
+            <div class="human-status-left">
+              <span class="player-badge badge-p0">J0</span>
+              <span class="human-title">Tu Mano</span>
+              <span id="humanQualityChip" class="quality-chip">Analizando...</span>
+            </div>
+
+            <!-- Botones rápidos cuando una ficha sirve por ambos extremos -->
+            <div id="ambiguousChoiceBar" class="ambiguous-bar hidden">
+              <span class="ambig-prompt">¿Por cuál punta?</span>
+              <button id="btnPlayLeft" class="btn btn-end-choice">⬅ Izquierda (<span id="lblEndLeft">0</span>)</button>
+              <button id="btnPlayRight" class="btn btn-end-choice">Derecha (<span id="lblEndRight">0</span>) ➡</button>
+            </div>
+
+            <div class="human-controls-right">
+              <button id="btnHint" class="btn btn-hint" title="Consultar jugada óptima al Oráculo Minimax (Atajo: H)">
+                <span>💡</span>
+                <span>Pista IA</span>
+                <kbd class="kbd-hint">H</kbd>
+              </button>
+              <button id="btnPass" class="btn btn-pass hidden" title="No llevas fichas de estas pintas — Pasar turno (Espacio)">
+                <span>⏭</span>
+                <span>Pasar Turno</span>
+                <kbd class="kbd-hint">Espacio</kbd>
+              </button>
+            </div>
+          </div>
+
+          <!-- Atril con tus 7 fichas -->
+          <div id="humanRack" class="human-rack" aria-label="Tus fichas"></div>
+        </div>
+      </section>
+
+      <!-- PANEL LATERAL TÁCTICO (Coach Tigre, Lectura de Mesa e Historial) -->
+      <aside id="tacticalDrawer" class="tactical-sidebar" aria-label="Coach táctico e historial">
+        <div class="sidebar-mobile-header">
+          <h2>Coach Táctico y Lectura</h2>
+          <button id="btnCloseDrawer" class="btn-icon-close" aria-label="Cerrar panel">✕</button>
+        </div>
+
+        <!-- Tarjeta 1: Evaluación de tu última jugada (Minimax + Coach Tigre) -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>Evaluación de Jugada</h3>
+            <span id="evalBadge" class="eval-badge eval-neutral">Esperando tiro</span>
+          </div>
+          <div id="evalBody" class="eval-body">
+            <p class="muted-note">
+              Juega una ficha para ver la calificación matemática del <strong>Oráculo Minimax</strong> y el consejo táctico de la <strong>Escuela del Tigre de Carayaca</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: Lectura Pública de la Mesa (Cifra-Base y Fallas Cantadas) -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>Lectura Pública de Mesa</h3>
+            <span id="tablePointsBadge" class="subtle-pill">0 / 168 pts</span>
+          </div>
+          <div class="reading-grid">
+            <div class="reading-stat">
+              <span class="stat-lbl">Cifra-Base Restante</span>
+              <strong id="cifraBaseVal" class="stat-val">168 pts</strong>
+            </div>
+            <div class="reading-stat">
+              <span class="stat-lbl">Media de Tranca Segura</span>
+              <strong id="mediaTrancaVal" class="stat-val">≤ 84 pts</strong>
+            </div>
+          </div>
+          <div class="fallas-section">
+            <span class="stat-lbl">Fallas cantadas en mesa (por pasos):</span>
+            <div id="publicFallasList" class="fallas-list"></div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Historial de la Mano -->
+        <div class="panel-card panel-history">
+          <div class="panel-card-head">
+            <h3>Historial de la Mano</h3>
+            <span id="historyCount" class="subtle-pill">0 jugadas</span>
+          </div>
+          <div id="historyFeed" class="history-feed"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Fondo semitransparente para drawer móvil -->
+    <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+    <!-- Fantasma flotante durante Drag & Drop -->
+    <div id="dragGhost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+    <!-- ==================== MODAL 1: ANÁLISIS ESTRATÉGICO INICIAL ==================== -->
+    <div id="modalAnalysis" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titleAnalysis">
+      <div class="modal-box modal-xl">
+        <div class="modal-header">
+          <div>
+            <h2 id="titleAnalysis">Análisis Estratégico de Manos y Probabilidad de Victoria</h2>
+            <p class="modal-subtitle">Diagnóstico Escuela del Tigre de Carayaca vs. Oráculo Exacto Minimax</p>
+          </div>
+          <button class="btn-icon-close" data-close-modal="modalAnalysis" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="analysisContent" class="modal-body"></div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-close-modal="modalAnalysis">Volver a la Mesa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: LABORATORIO DE MANOS (28 FICHAS) ==================== -->
+    <div id="modalLab" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titleLab">
+      <div class="modal-box modal-xl">
+        <div class="modal-header">
+          <div>
+            <h2 id="titleLab">Laboratorio de Manos y Casos Históricos</h2>
+            <p class="modal-subtitle">Carga manos célebres del libro o diseña cualquier reparto personalizado de 28 fichas</p>
+          </div>
+          <button class="btn-icon-close" data-close-modal="modalLab" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="modal-body lab-body">
+          <!-- Selector de Manos del Libro -->
+          <div class="lab-presets-block">
+            <div class="lab-section-title">📚 Manos Históricas («Ciencia y Arte en el Dominó»):</div>
+            <div id="labPresetsGrid" class="lab-presets-grid"></div>
+          </div>
+
+          <!-- Constructor Interactivo -->
+          <div class="lab-builder-layout">
+            <!-- Bóveda de 28 fichas -->
+            <div class="lab-pool-card">
+              <div class="lab-pool-header">
+                <span>Selecciona jugador destino abajo y toca las fichas para asignarlas:</span>
+                <div class="lab-quick-btns">
+                  <button id="btnLabLoadCurrent" class="btn btn-glass btn-xs">Cargar actual</button>
+                  <button id="btnLabFillRandom" class="btn btn-glass btn-xs">🎲 Completar azar</button>
+                  <button id="btnLabClear" class="btn btn-glass btn-xs">🧹 Vaciar</button>
+                </div>
+              </div>
+              <div id="labTilesPool" class="lab-tiles-pool"></div>
+            </div>
+
+            <!-- 4 Cajones de Jugadores -->
+            <div id="labPlayersBuckets" class="lab-buckets-grid"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer lab-footer">
+          <span id="labStatusMsg" class="lab-status-msg">Asigna 7 fichas a cada jugador (28/28).</span>
+          <div class="modal-footer-actions">
+            <button class="btn btn-glass" data-close-modal="modalLab">Cancelar</button>
+            <button id="btnLabApply" class="btn btn-primary">▶ Jugar este Reparto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: FIN DE MANO / PARTIDO ==================== -->
+    <div id="modalEndHand" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titleEndHand">
+      <div class="modal-box modal-lg">
+        <div class="modal-header">
+          <div>
+            <h2 id="titleEndHand">Resumen de la Mano</h2>
+            <p id="subtitleEndHand" class="modal-subtitle"></p>
+          </div>
+          <button class="btn-icon-close" data-close-modal="modalEndHand" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="endHandContent" class="modal-body"></div>
+        <div class="modal-footer">
+          <button id="btnEndOpenAnalysis" class="btn btn-glass">📊 Ver Análisis Inicial</button>
+          <button id="btnEndResetMatch" class="btn btn-danger-outline">Reiniciar Tantera (0-0)</button>
+          <button id="btnEndNextHand" class="btn btn-primary">Siguiente Mano ↻</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
